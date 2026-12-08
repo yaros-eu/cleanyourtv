@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Photo screensaver</string>
     <string name="dream_name">Photos</string>
-    <string name="date_format">EEEE  d MMMM</string>
+    <string name="date_format">EEEE d MMMM</string>
     <string name="empty_title">No pictures yet</string>
     <string name="empty_body">Put pictures in this folder on the TV with sync.sh or sync.ps1:</string>
     <string name="settings_title">Photo screensaver</string>

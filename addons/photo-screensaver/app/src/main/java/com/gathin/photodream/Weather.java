@@ -84,14 +84,45 @@ final class Weather {
         }
     }
 
-    /** "12°  ☁" for the place, blocking: call it off the main thread. */
+    /** "12° · Partly cloudy" for the place, blocking: call it off the main thread. Local change: words, not a symbol. */
     static String now(double latitude, double longitude) throws IOException, JSONException {
         // Two decimals is about 1 km: enough for the weather, no more of where the TV is than that.
         String url = String.format(Locale.ROOT, "https://api.open-meteo.com/v1/forecast?latitude=%.2f"
                 + "&longitude=%.2f&current=temperature_2m,weather_code,is_day", latitude, longitude);
         JSONObject current = get(url).getJSONObject("current");
         int temp = (int) Math.round(current.getDouble("temperature_2m"));
-        return temp + "°  " + symbol(current.getInt("weather_code"), current.optInt("is_day", 1) == 1);
+        return temp + "° · " + words(current.getInt("weather_code"), current.optInt("is_day", 1) == 1);
+    }
+
+    /** Plain words for a WMO weather code, as on the launcher's weather line (addons/weather-line). */
+    static String words(int code, boolean day) {
+        switch (code) {
+            case 0: return day ? "Sunny" : "Clear";
+            case 1: return day ? "Mostly sunny" : "Mostly clear";
+            case 2: return "Partly cloudy";
+            case 3: return "Overcast";
+            case 45: case 48: return "Fog";
+            case 51: return "Light drizzle";
+            case 53: return "Drizzle";
+            case 55: return "Heavy drizzle";
+            case 56: case 57: return "Freezing drizzle";
+            case 61: return "Light rain";
+            case 63: return "Rain";
+            case 65: return "Heavy rain";
+            case 66: case 67: return "Freezing rain";
+            case 71: return "Light snow";
+            case 73: return "Snow";
+            case 75: return "Heavy snow";
+            case 77: return "Snow grains";
+            case 80: return "Light showers";
+            case 81: return "Showers";
+            case 82: return "Heavy showers";
+            case 85: return "Light snow showers";
+            case 86: return "Snow showers";
+            case 95: return "Thunderstorm";
+            case 96: case 99: return "Thunderstorm, hail";
+            default: return "Cloudy";
+        }
     }
 
     /** A plain symbol for a WMO weather code, from characters every TV font has. */

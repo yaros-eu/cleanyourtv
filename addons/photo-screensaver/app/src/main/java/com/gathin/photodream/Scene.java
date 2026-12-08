@@ -123,6 +123,11 @@ final class Scene {
         }
     }
 
+    /** Local change: the next picture at once, for the remote's (i) button. */
+    void next() {
+        if (slides != null) slides.skip();
+    }
+
     void stop() {
         running = false;
         handler.removeCallbacksAndMessages(null);
@@ -164,7 +169,7 @@ final class Scene {
         if (!running) return;
         handler.postDelayed(refreshWeather, Weather.REFRESH_MS);
         SharedPreferences cache = context.getSharedPreferences("weather", Context.MODE_PRIVATE);
-        String cached = cache.getString("text", "");
+        String cached = cache.getString("line", "");   // local change: "line", the words, not the old symbol
         long age = System.currentTimeMillis() - cache.getLong("at", 0);
         if (!cached.isEmpty() && age >= 0 && age < Weather.REFRESH_MS) {
             showWeather(cached);
@@ -182,7 +187,7 @@ final class Scene {
                     } catch (Exception e) {
                         return;   // offline: keep what shows, try again in half an hour
                     }
-                    cache.edit().putString("text", text).putLong("at", System.currentTimeMillis()).apply();
+                    cache.edit().putString("line", text).putLong("at", System.currentTimeMillis()).apply();
                     handler.post(() -> { if (running) showWeather(text); });
                 });
             } catch (java.util.concurrent.RejectedExecutionException ignored) {

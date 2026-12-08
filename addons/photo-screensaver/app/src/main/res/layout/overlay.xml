@@ -60,7 +60,8 @@
             android:fontFamily="monospace" />
     </LinearLayout>
 
-    <!-- Moved a little every minute so it does not burn in. -->
+    <!-- Moved a little every minute so it does not burn in. Local change: laid out like the launcher's header,
+         the date above a large thin clock and the weather in words under it, in Inter. -->
     <LinearLayout
         android:id="@+id/bottomLine"
         android:layout_width="match_parent"
@@ -69,61 +70,66 @@
         android:layout_marginStart="72dp"
         android:layout_marginEnd="72dp"
         android:layout_marginBottom="40dp"
-        android:baselineAligned="true"
-        android:orientation="horizontal">
-
-        <TextClock
-            android:id="@+id/time"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:format12Hour="h:mm"
-            android:format24Hour="HH:mm"
-            android:textColor="#F2FFFFFF"
-            android:textSize="56sp"
-            android:fontFamily="sans-serif-light"
-            android:includeFontPadding="false"
-            android:shadowColor="#99000000"
-            android:shadowRadius="6" />
-
-        <TextClock
-            android:id="@+id/ampm"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:format12Hour="a"
-            android:format24Hour=""
-            android:textAllCaps="true"
-            android:textColor="#B3FFFFFF"
-            android:textSize="16sp"
-            android:shadowColor="#99000000"
-            android:shadowRadius="6" />
+        android:orientation="vertical">
 
         <TextClock
             android:id="@+id/date"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="22dp"
+            android:layout_marginStart="4dp"
             android:format12Hour="@string/date_format"
             android:format24Hour="@string/date_format"
-            android:letterSpacing="0.14"
-            android:textAllCaps="true"
-            android:textColor="#B3FFFFFF"
+            android:fontFamily="@font/inter_regular"
+            android:letterSpacing="0.01"
+            android:textColor="#D9FFFFFF"
             android:textSize="16sp"
             android:shadowColor="#99000000"
             android:shadowRadius="6" />
 
-        <Space
-            android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1" />
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:baselineAligned="true"
+            android:orientation="horizontal">
+
+            <TextClock
+                android:id="@+id/time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:format12Hour="h:mm"
+                android:format24Hour="HH:mm"
+                android:textColor="#F2FFFFFF"
+                android:textSize="88sp"
+                android:fontFamily="@font/inter_display_extralight"
+                android:letterSpacing="-0.01"
+                android:includeFontPadding="false"
+                android:shadowColor="#99000000"
+                android:shadowRadius="6" />
+
+            <TextClock
+                android:id="@+id/ampm"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:format12Hour=""
+                android:format24Hour=""
+                android:textAllCaps="true"
+                android:textColor="#B3FFFFFF"
+                android:textSize="16sp"
+                android:shadowColor="#99000000"
+                android:shadowRadius="6" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/weather"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="#F2FFFFFF"
-            android:textSize="32sp"
-            android:fontFamily="sans-serif-light"
+            android:layout_marginStart="4dp"
+            android:layout_marginTop="6dp"
+            android:textColor="#D9FFFFFF"
+            android:textSize="16sp"
+            android:fontFamily="@font/inter_regular"
+            android:letterSpacing="0.01"
             android:shadowColor="#99000000"
             android:shadowRadius="6" />
     </LinearLayout>

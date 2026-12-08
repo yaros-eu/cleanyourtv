@@ -69,6 +69,8 @@ final class Slides {
     private Runnable onShown;
 
     private final Runnable advance = this::showNext;
+    /** A picture is being decoded for showNext (local change, for skip). */
+    private boolean decoding;
 
     Slides(Context context, FrameLayout stage, TextView caption, View empty) {
         this.context = context;
@@ -135,9 +137,19 @@ final class Slides {
         stopVideo();
     }
 
+    /** Local change: the next picture now, for the remote's (i) button; ignored while one is still decoding. */
+    void skip() {
+        if (!running || decoding || images.isEmpty() || decoder == null) return;
+        handler.removeCallbacks(advance);
+        // A clip that is playing must not move on again when it ends; the crossfade stops it.
+        if (player != null) clipGeneration++;
+        showNext();
+    }
+
     /** Decodes the next picture off the main thread, then fades it in over the current one. */
     private void showNext() {
         if (!running || images.isEmpty() || decoder == null) return;
+        decoding = true;
         decoder.execute(() -> {
             Bitmap bitmap = null;
             File clip = null;
@@ -157,6 +169,7 @@ final class Slides {
             File playing = clip;
             String shownDate = date;
             handler.post(() -> {
+                decoding = false;
                 if (!running) {
                     if (shown != null) shown.recycle();
                     return;
