@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This file has been edited with the assistance of an AI tool. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <!-- Only to call the Home Assistant webhooks named in ha.properties; nothing else goes online. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Home Assistant on the home network is usually plain http. -->
+    <application
+        android:allowBackup="false"
+        android:label="HA keys"
+        android:usesCleartextTraffic="true">
+
+        <!-- No window: it sends the webhook for the name it was opened by and finishes at once. The launcher's
+             app_keys open the aliases below (HOME_KEY_SERVICE=1). -->
+        <activity
+            android:name=".FireActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <activity-alias android:name=".Red" android:targetActivity=".FireActivity" android:exported="true" />
+        <activity-alias android:name=".Green" android:targetActivity=".FireActivity" android:exported="true" />
+        <activity-alias android:name=".Yellow" android:targetActivity=".FireActivity" android:exported="true" />
+        <activity-alias android:name=".Blue" android:targetActivity=".FireActivity" android:exported="true" />
+        <activity-alias android:name=".RedHold" android:targetActivity=".FireActivity" android:exported="true" />
+        <activity-alias android:name=".GreenHold" android:targetActivity=".FireActivity" android:exported="true" />
+        <activity-alias android:name=".YellowHold" android:targetActivity=".FireActivity" android:exported="true" />
+        <activity-alias android:name=".BlueHold" android:targetActivity=".FireActivity" android:exported="true" />
+    </application>
+</manifest>

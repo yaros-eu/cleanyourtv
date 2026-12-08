@@ -1,0 +1,47 @@
+// This file has been edited with the assistance of an AI tool.
+plugins {
+    id 'com.android.application'
+}
+
+// The Home Assistant address and the webhook prefix come from ../ha.properties, which stays out of git.
+def ha = new Properties()
+def haFile = rootProject.file('ha.properties')
+if (haFile.exists()) haFile.withInputStream { ha.load(it) }
+
+android {
+    namespace 'local.hakeys'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'local.hakeys'
+        minSdk 26
+        // 29: Android lets apps that target 30 and later show only plain-text toasts from the background, and this
+        // add-on is in the background when the webhook answers; the toast has a coloured dot.
+        targetSdk 29
+        versionCode 1
+        versionName '1.0'
+        resValue 'string', 'ha_url', ha.getProperty('url', '').trim()
+        resValue 'string', 'ha_prefix', ha.getProperty('prefix', 'tv_').trim()
+        resValue 'string', 'ha_toast', ha.getProperty('toast', 'all').trim()
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            // Sideloaded over ADB like the launcher: signed with the debug key.
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    lint {
+        // Sideloaded over ADB, never on Google Play: its target API rule does not apply (see targetSdk above).
+        disable 'ExpiredTargetSdkVersion'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
