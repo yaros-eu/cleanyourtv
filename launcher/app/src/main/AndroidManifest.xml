@@ -27,6 +27,8 @@
     <queries>
         <!-- Fire TV: the Appstore advertises only a LAUNCHER activity, so it is added to the grid separately. -->
         <package android:name="com.amazon.venezia" />
+        <!-- Local change: the weather_line add-on, which has no launcher activity to be seen by. -->
+        <package android:name="local.weatherline" />
         <!-- The standard settings handlers, so package visibility doesn't hide them and send the pills to a vendor fallback by mistake. -->
         <intent>
             <action android:name="android.settings.SETTINGS" />

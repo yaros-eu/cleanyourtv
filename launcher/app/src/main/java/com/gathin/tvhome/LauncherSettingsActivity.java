@@ -234,7 +234,7 @@ public final class LauncherSettingsActivity extends Activity {
         Collections.sort(apps, (a, b) -> a[0].compareToIgnoreCase(b[0]));
         String[] labels = new String[apps.size() + 1];
         labels[0] = getString(R.string.off);
-        String current = choices.getString(OpenOnStart.KEY, "");
+        String current = OpenOnStart.pick(this);
         int checked = 0;
         for (int i = 0; i < apps.size(); i++) {
             labels[i + 1] = apps.get(i)[0];
@@ -244,7 +244,8 @@ public final class LauncherSettingsActivity extends Activity {
                 .setTitle(R.string.open_on_start_label)
                 .setSingleChoiceItems(labels, checked, (dialog, which) -> {
                     dialog.dismiss();
-                    if (which == 0) choices.edit().remove(OpenOnStart.KEY).apply();
+                    // Local change: Off is stored, so open_on_start_default does not come back.
+                    if (which == 0) choices.edit().putString(OpenOnStart.KEY, "").apply();
                     else {
                         OpenOnStart.skipThisBoot(this);
                         choices.edit().putString(OpenOnStart.KEY, apps.get(which - 1)[1]).apply();
@@ -257,7 +258,7 @@ public final class LauncherSettingsActivity extends Activity {
 
     /** The picked app's name, its package when it is gone, or Off. */
     private String openOnStartLabel() {
-        String pkg = choices.getString(OpenOnStart.KEY, "");
+        String pkg = OpenOnStart.pick(this);
         if (pkg.isEmpty()) return getString(R.string.off);
         try {
             PackageManager pm = getPackageManager();

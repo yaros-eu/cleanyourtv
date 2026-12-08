@@ -30,6 +30,13 @@ final class OpenOnStart {
         return choice && onWake;
     }
 
+    /** The picked package, or config.xml's open_on_start_default while nothing was picked (local change). Off is
+     *  kept as an empty string, so it stays Off instead of falling back to the default. */
+    static String pick(Context ctx) {
+        return ctx.getSharedPreferences(Config.SETTINGS_NAME, Context.MODE_PRIVATE)
+                .getString(KEY, ctx.getString(R.string.open_on_start_default).trim());
+    }
+
     static int boot(Context ctx) {
         return Settings.Global.getInt(ctx.getContentResolver(), Settings.Global.BOOT_COUNT, -1);
     }

@@ -193,11 +193,27 @@
                     android:singleLine="true"
                     android:ellipsize="end"
                     android:layout_marginStart="4dp"
-                    android:textColor="#8CFFFFFF"
-                    android:textSize="12sp"
-                    android:fontFamily="@string/font_medium"
-                    android:letterSpacing="0.22"
-                    android:textAllCaps="true" />
+                    android:textColor="#99FFFFFF"
+                    android:textSize="16sp"
+                    android:fontFamily="@font/inter_regular"
+                    android:letterSpacing="0.01"
+                    android:textAllCaps="false" />
+
+                <TextClock
+                    android:id="@+id/dateAbove"
+                    android:gravity="left"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:ellipsize="end"
+                    android:layout_marginStart="4dp"
+                    android:format12Hour="@string/date_format_home"
+                    android:format24Hour="@string/date_format_home"
+                    android:textColor="#99FFFFFF"
+                    android:textSize="16sp"
+                    android:fontFamily="@font/inter_regular"
+                    android:letterSpacing="0.01"
+                    android:textAllCaps="false" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -212,10 +228,9 @@
                         android:format12Hour="h:mm"
                         android:format24Hour="HH:mm"
                         android:textColor="#FFFFFFFF"
-                        android:textSize="52sp"
-                        android:fontFamily="@string/font_light"
-                        android:letterSpacing="-0.04"
-                        android:fontFeatureSettings="tnum"
+                        android:textSize="88sp"
+                        android:fontFamily="@font/inter_display_extralight"
+                        android:letterSpacing="-0.01"
                         android:includeFontPadding="false" />
 
                     <TextClock
@@ -225,7 +240,7 @@
                         android:layout_marginStart="6dp"
                         android:layout_gravity="bottom"
                         android:layout_marginBottom="8dp"
-                        android:format12Hour="a"
+                        android:format12Hour=""
                         android:format24Hour=""
                         android:textColor="#B3FFFFFF"
                         android:textSize="15sp"
@@ -235,6 +250,7 @@
 
                     <View
                         android:id="@+id/clockDivider"
+                        android:visibility="gone"
                         android:layout_width="1dp"
                         android:layout_height="26dp"
                         android:layout_gravity="bottom"
@@ -248,7 +264,8 @@
                         android:layout_weight="1"
                         android:layout_height="wrap_content"
                         android:layout_gravity="bottom"
-                        android:layout_marginBottom="9dp"
+                        android:layout_marginStart="22dp"
+                        android:layout_marginBottom="7dp"
                         android:orientation="vertical">
 
                         <!-- Shamsi date ("27 Mehr 1405"), shown when shamsi_date is on. -->
@@ -268,6 +285,7 @@
 
                         <TextClock
                             android:id="@+id/date"
+                            android:visibility="gone"
                             android:gravity="left"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -277,11 +295,11 @@
                             android:ellipsize="end"
                             android:format12Hour="@string/date_format_home"
                             android:format24Hour="@string/date_format_home"
-                            android:textColor="#A6FFFFFF"
-                            android:textSize="14sp"
-                            android:fontFamily="@string/font_regular"
-                            android:letterSpacing="0.14"
-                            android:textAllCaps="true" />
+                            android:textColor="#B3FFFFFF"
+                            android:textSize="20sp"
+                            android:fontFamily="@font/inter_regular"
+                            android:letterSpacing="0"
+                            android:textAllCaps="false" />
 
                         <!-- Lunar date ("Lunar 13/9 · Year of the Horse"), shown when lunar_date is on. -->
                         <TextView
@@ -300,6 +318,24 @@
                             android:visibility="gone" />
                     </LinearLayout>
                 </LinearLayout>
+
+                <!-- Local change, weather_line: the weather as text under the clock (WeatherLine), in the
+                     date's style; gone until the add-on answers. -->
+                <TextView
+                    android:id="@+id/weatherLine"
+                    android:gravity="left"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginTop="6dp"
+                    android:singleLine="true"
+                    android:ellipsize="end"
+                    android:textColor="#99FFFFFF"
+                    android:textSize="16sp"
+                    android:fontFamily="@font/inter_regular"
+                    android:letterSpacing="0.01"
+                    android:textAllCaps="false"
+                    android:visibility="gone" />
 
             </LinearLayout>
 
@@ -337,7 +373,7 @@
                     android:id="@+id/btnInputs"
                     style="@style/TopButton"
                     android:text="@string/inputs"
-                    android:drawableStart="@drawable/ic_input"
+                    android:drawableStart="@drawable/ic_screen"
                     android:nextFocusDown="@+id/grid" />
 
                 <TextView
