@@ -29,6 +29,8 @@
         <package android:name="com.amazon.venezia" />
         <!-- Local change: the weather_line add-on, which has no launcher activity to be seen by. -->
         <package android:name="local.weatherline" />
+        <!-- Local change: the ha-keys add-on the colour buttons open, which has no launcher activity either. -->
+        <package android:name="local.hakeys" />
         <!-- The standard settings handlers, so package visibility doesn't hide them and send the pills to a vendor fallback by mistake. -->
         <intent>
             <action android:name="android.settings.SETTINGS" />

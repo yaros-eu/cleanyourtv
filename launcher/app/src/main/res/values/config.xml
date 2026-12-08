@@ -268,6 +268,15 @@
         <item>4057:watch.kino</item>
         <item>4020:com.google.android.youtube.tvmusic</item>
         <item>165:com.gathin.photodream/.SlideshowActivity</item>
+        <!-- Local change: the colour buttons call Home Assistant webhooks through addons/ha-keys. -->
+        <item>183:local.hakeys/.Red</item>
+        <item>184:local.hakeys/.Green</item>
+        <item>185:local.hakeys/.Yellow</item>
+        <item>186:local.hakeys/.Blue</item>
+        <item>hold:183:local.hakeys/.RedHold</item>
+        <item>hold:184:local.hakeys/.GreenHold</item>
+        <item>hold:185:local.hakeys/.YellowHold</item>
+        <item>hold:186:local.hakeys/.BlueHold</item>
     </string-array>
 
     <!-- Package of the stock launcher, for TVs whose firmware turns it back on after it was disabled. XGIMI's
