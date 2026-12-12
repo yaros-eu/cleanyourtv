@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This file has been edited with the assistance of an AI tool. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+
+    <!-- targetSdk 29: these two are granted at install, and Android 12+ maps them to Nearby devices
+         (BLUETOOTH_CONNECT) for this app. Paired headphones, their state, connect and disconnect. No scanning. -->
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+
+    <application
+        android:allowBackup="false"
+        android:label="Headphones">
+
+        <!-- Home's headphones pill: the paired headphones, connect and disconnect, the guard's mute. Exported for
+             the launcher, but every call checks that the caller is signed like this app (or is ADB's shell). -->
+        <provider
+            android:name=".HeadphonesProvider"
+            android:authorities="local.headphones"
+            android:exported="true" />
+
+        <!-- The drop guard: mutes the TV when headphones drop and shows a toast; lifts its own mute when they are
+             back. Android still delivers these to manifest receivers; nothing runs in between. -->
+        <receiver
+            android:name=".GuardReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
+                <action android:name="android.bluetooth.device.action.ACL_DISCONNECTED" />
+                <action android:name="android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

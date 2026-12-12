@@ -1,0 +1,49 @@
+// This file has been edited with the assistance of an AI tool.
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'local.headphones'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'local.headphones'
+        minSdk 26
+        // 29, on purpose:
+        // - Bluetooth: an app below 31 gets Nearby devices with the install-time BLUETOOTH permission, so nothing
+        //   has to be granted over ADB, and the A2DP profile's own connect/disconnect stay reachable.
+        // - The drop toast has an icon; Android lets apps that target 30 and later show only plain-text toasts from
+        //   the background, and the guard runs in the background.
+        targetSdk 29
+        versionCode 1
+        versionName '1.0'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            // Sideloaded over ADB like the launcher, and signed with the same debug key: the provider answers only
+            // apps signed like itself (the launcher), see HeadphonesProvider.
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    lint {
+        // Sideloaded over ADB, never on Google Play: its target API rule does not apply (see targetSdk above).
+        disable 'ExpiredTargetSdkVersion'
+        // No activity on purpose: Home's pill is its only face.
+        disable 'MissingLeanbackLauncher'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}
