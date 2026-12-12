@@ -204,6 +204,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private GameDay gameDay;
     /** Local change, weather_line: the weather as text under the clock, from a local add-on; null when off. */
     private WeatherLine weatherLine;
+    /** Local change: the dock band, so the scroll to the row below can keep its top on screen. Null without a dock row. */
+    private DockDecoration dockDecoration;
     private View raceBar;
     private LinearLayout racePager;
     private long rotationStart;
@@ -679,6 +681,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 if (top < 0) dy = top;
                 else if (bottom <= getHeight()) dy = 0;
                 else dy = Math.min(top, bottom - limitBottom);
+                // Local change: the tall header (big clock, weather line) leaves little room, and scrolling the row
+                // below the dock up to the padding line pushed the band's top past the grid's edge, where the
+                // wrapper sliced it flat. Stop with the band's top on the edge while that row still fits on screen.
+                float bandTop = dockDecoration == null || findViewByPosition(0) == null ? Float.NaN : dockDecoration.bandTop();
+                if (dy > 0 && !Float.isNaN(bandTop)) {
+                    int keep = Math.max(0, (int) Math.floor(bandTop - density));
+                    if (keep < dy && bottom - keep <= getHeight()) dy = keep;
+                }
                 if (dy == 0) return false;
                 if (immediate || reducedMotion || !animations) parent.scrollBy(0, dy);
                 else parent.smoothScrollBy(0, dy);
@@ -702,7 +712,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             public void onChildViewDetachedFromWindow(@NonNull View v) {
             }
         });
-        if (dockRow) grid.addItemDecoration(new DockDecoration(COLUMNS, density, cinematic, cfg.alwaysShowNames, cfg.dockOpacity, cfg.dockGlass, cfg.dockEvenPadding, cfg.dockBand,
+        if (dockRow) grid.addItemDecoration(dockDecoration = new DockDecoration(COLUMNS, density, cinematic, cfg.alwaysShowNames, cfg.dockOpacity, cfg.dockGlass, cfg.dockEvenPadding, cfg.dockBand,
                 singleRow, cfg.dockBandAll));
         if (cfg.fadeRows) TopFade.attach(grid, 48 * density);
         // Reduced motion: the tiles are simply there, with no entrance (reloadApps skips it there too).

@@ -28,6 +28,8 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
     private final boolean evenPadding;
     /** The band's top and bottom the glass gradient was made for; it is remade when they move. */
     private float shaderTop = Float.NaN, shaderBottom = Float.NaN;
+    /** Local change: the band's top in the grid, as last drawn; NaN while it isn't drawn. */
+    private float drawnTop = Float.NaN;
     /** Draw the band and its edge (config.xml dock_band); false leaves the tiles floating on the wallpaper. */
     private final boolean bandVisible;
     /** single_row: the tiles after the dock share its row, so they take the same offsets to stay level with it. */
@@ -87,6 +89,7 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
 
     @Override
     public void onDraw(@NonNull Canvas c, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
+        drawnTop = Float.NaN;
         if (!bandVisible) return;
         boolean any = false;
         int cardWidth = 0;
@@ -148,5 +151,14 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
         }
         c.drawRoundRect(rect, radius, radius, band);
         c.drawRoundRect(rect, radius, radius, edge);
+        drawnTop = rect.top;
+    }
+
+    /**
+     * Local change: where the band's top was last drawn, in the grid's coordinates (NaN when it wasn't), so a scroll
+     * down to the next row can stop before the grid's top edge slices the band's rounded top flat.
+     */
+    float bandTop() {
+        return drawnTop;
     }
 }
