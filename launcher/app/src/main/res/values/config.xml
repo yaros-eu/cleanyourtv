@@ -262,6 +262,14 @@
          "front:172:guide:com.vt.tv.tvcenter" makes the Hisense hengshan Live TV button open Live TV, then its guide,
          where the firmware hands KEYCODE_GUIDE (172) to the stock launcher and no app ever receives it. Leave empty
          to omit. -->
+    <!--
+        Local change: number-key sequences typed quickly on Home, "<digits>:<target>", each digit within
+        KeySequences.GAP_MS of the last. Targets take the app_keys forms. Opens Private TV, which has no tile.
+    -->
+    <string-array name="key_sequences" translatable="false">
+        <item>0000:eu.yaros.privatetv/.MainActivity</item>
+    </string-array>
+
     <string-array name="app_keys" translatable="false">
         <item>4001:com.tcl.suspension</item>
         <item>190:com.google.android.youtube.tv</item>

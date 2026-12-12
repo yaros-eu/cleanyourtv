@@ -458,6 +458,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** clock_format, for the race panel's session times (the TextClocks take it in onCreate). */
     private String clockFormat = "system";
     private java.util.Map<Integer, String> homeHoldAppKeys = java.util.Collections.emptyMap();
+    /** Local change: config.xml key_sequences, number keys typed on Home that open an app with no tile. */
+    private KeySequences keySequences = new KeySequences(java.util.Collections.emptyList());
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -470,6 +472,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         clockFormat = cfg.clockFormat;
         ClockFormat.apply(getWindow().getDecorView(), clockFormat);
         homeHoldAppKeys = RemoteKeys.parseHoldAppKeys(cfg.appKeys);
+        keySequences = new KeySequences(java.util.Arrays.asList(getResources().getStringArray(R.array.key_sequences)));
         appLibrarySelection = cfg.appLibrarySelection;
         libraryOkOpens = cfg.libraryOkOpens;
         // restore_key_services: after a force stop, put back the remote's accessibility helpers that Android took
@@ -1478,6 +1481,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     public boolean dispatchKeyEvent(KeyEvent event) {
         // A real key, not onUserInteraction: that also runs when the firmware starts Live TV over Home at power-on.
         if (event.getAction() == KeyEvent.ACTION_DOWN) HomeKeyService.keyOnHome();
+        if (resumed && event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+            String sequenceTarget = keySequences.press(event.getKeyCode(), event.getEventTime());
+            if (sequenceTarget != null) {
+                RemoteKeys.launch(this, sequenceTarget);
+                return true;
+            }
+        }
         if (homeIgnoreChannelKeys && RemoteKeys.isChannelKey(event.getKeyCode())) return true;
         // Vendor keys (TCL Netflix button, 4062) never reach the key services, only the focused window, so their
         // "hold:" entries run here too or nowhere. Only while resumed: onPause releases Home's holds, and a DOWN
