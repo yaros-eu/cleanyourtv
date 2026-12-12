@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This file has been edited with the assistance of an AI tool. -->
+<!-- Local change: the headphones pill and its dropdown (headphones_pill in config.xml, addons/headphone-switch). -->
+<resources>
+    <string name="headphones">Headphones</string>
+    <string name="headphones_connected">Connected</string>
+    <string name="headphones_connecting">Connecting…</string>
+    <string name="headphones_failed">Didn\'t connect</string>
+    <string name="headphones_unmute">Unmute TV speakers</string>
+    <string name="headphones_muted">Muted when headphones dropped</string>
+    <string name="headphones_pair">Pair headphones</string>
+    <string name="headphones_bluetooth_off">Bluetooth is off</string>
+    <string name="headphones_none">No paired headphones yet. AirPods Max: hold the noise control button until the light flashes white, then pick them in Pair headphones.</string>
+    <string name="headphones_airpods_hint">AirPods Max sleep in their Smart Case: take them out, or stop them playing on your iPhone, then try again.</string>
+    <string name="headphones_one_at_a_time">This TV plays to one pair at a time; picking another switches over.</string>
+</resources>

@@ -388,6 +388,18 @@
                     android:drawableStart="@drawable/ic_wifi"
                     android:nextFocusDown="@+id/grid" />
 
+                <!-- Local change: headphones_pill. Shown only when the add-on is installed. -->
+                <TextView
+                    android:id="@+id/btnHeadphones"
+                    style="@style/TopButton"
+                    android:visibility="gone"
+                    android:maxWidth="200dp"
+                    android:singleLine="true"
+                    android:ellipsize="end"
+                    android:text="@string/headphones"
+                    android:drawableStart="@drawable/ic_headphones"
+                    android:nextFocusDown="@+id/grid" />
+
                 <TextView
                     android:id="@+id/btnInputs"
                     style="@style/TopButton"

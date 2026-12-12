@@ -25,6 +25,7 @@ import android.graphics.Paint;
 import android.graphics.RadialGradient;
 import android.graphics.Rect;
 import android.graphics.Shader;
+import android.graphics.Typeface;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
@@ -204,8 +205,17 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private GameDay gameDay;
     /** Local change, weather_line: the weather as text under the clock, from a local add-on; null when off. */
     private WeatherLine weatherLine;
+    /** Local change, headphones_pill: the headphones pill and its dropdown, from a local add-on; null when off. */
+    private Headphones headphones;
     /** Local change: the dock band, so the scroll to the row below can keep its top on screen. Null without a dock row. */
     private DockDecoration dockDecoration;
+    private TextView btnHeadphones;
+    private ColorStateList headphonesPlainTint;
+    private Headphones.State headphonesState = Headphones.State.NONE;
+    private PopupWindow headphonesPopup;
+    private LinearLayout headphonesRows;
+    /** The pair picked in the dropdown: once it is connected the dropdown closes itself. */
+    private String headphonesWanted;
     private View raceBar;
     private LinearLayout racePager;
     private long rotationStart;
@@ -864,6 +874,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             open(systemIntent(Settings.ACTION_WIFI_SETTINGS));
             return true;
         });
+        btnHeadphones = findViewById(R.id.btnHeadphones);
+        headphonesPlainTint = btnHeadphones.getCompoundDrawableTintList();
+        btnHeadphones.setOnClickListener(v -> showHeadphones());
+        btnHeadphones.setOnLongClickListener(v -> {
+            openPairing();
+            return true;
+        });
         launcherSettingsButton = cfg.launcherSettingsButton;
         if (launcherSettingsButton) {
             ((TextView) btnSettings).setText(R.string.launcher_settings);
@@ -955,13 +972,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         };
         btnInputs.setOnKeyListener(pillKeys);
         btnWifi.setOnKeyListener(pillKeys);
+        btnHeadphones.setOnKeyListener(pillKeys);
         btnVpn.setOnKeyListener(pillKeys);
         btnSettings.setOnKeyListener(pillKeys);
         btnReorder.setOnKeyListener(pillKeys);
         btnLibraryTop.setOnKeyListener(pillKeys);
         for (View button : topAppButtons) button.setOnKeyListener(pillKeys);
         if (advancedEffects) {
-            List<View> pills = new ArrayList<>(Arrays.asList(btnInputs, btnWifi, btnVpn, btnReorder, btnLibraryTop, btnSettings));
+            List<View> pills = new ArrayList<>(Arrays.asList(btnInputs, btnHeadphones, btnWifi, btnVpn, btnReorder, btnLibraryTop, btnSettings));
             pills.addAll(topAppButtons);
             for (View button : pills) {
                 button.setOnFocusChangeListener((view, focused) -> view.animate()
@@ -1180,6 +1198,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (showStats) startStats();
         if (gameDay != null) gameDay.start();
         if (weatherLine != null) weatherLine.start();
+        startHeadphones();
         sky.update();
         wallpaperPlayer.start();
         handler.postDelayed(minuteTick, MINUTE_MS);
@@ -1367,6 +1386,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         stopStats();
         if (gameDay != null) gameDay.stop();
         if (weatherLine != null) weatherLine.stop();
+        if (headphones != null) headphones.stop();
         handler.removeCallbacks(turnTick);
         if (lamp != null) lamp.stop();
         cancelPendingFocusScroll();
@@ -1442,6 +1462,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         cancelHoldOk();
         if (gameDay != null) gameDay.shutdown();
         if (weatherLine != null) weatherLine.shutdown();
+        if (headphones != null) headphones.shutdown();
         unregisterReceiver(packageReceiver);
         if (openOnStartOnWake) unregisterReceiver(wakeReceiver);
         wallpaperPlayer.close();
@@ -3754,6 +3775,220 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         });
         rows.addView(row);
         return row;
+    }
+
+    // ---- headphones (local change: headphones_pill, addons/headphone-switch) ----------------------------
+
+    /**
+     * Home is on screen: follow the add-on. Looked up on every resume, so installing or removing the add-on shows or
+     * hides the pill without a restart.
+     */
+    private void startHeadphones() {
+        String pkg = getString(R.string.headphones_pill);
+        if (headphones == null) {
+            headphones = Headphones.create(this, pkg, handler, this::showHeadphonesState);
+        } else if (!Headphones.available(this, pkg)) {
+            headphones.shutdown();
+            headphones = null;
+            headphonesState = Headphones.State.NONE;
+        }
+        int visibility = headphones != null ? View.VISIBLE : View.GONE;
+        if (btnHeadphones.getVisibility() != visibility) {
+            if (visibility == View.GONE && btnHeadphones.isFocused()) firstTopButton().requestFocus();
+            btnHeadphones.setVisibility(visibility);
+        }
+        if (headphones == null) return;
+        renderHeadphonesPill();
+        headphones.start();
+    }
+
+    private void showHeadphonesState(Headphones.State state) {
+        if (isDestroyed()) return;
+        headphonesState = state;
+        renderHeadphonesPill();
+        PopupWindow popup = headphonesPopup;
+        if (popup == null || !popup.isShowing()) return;
+        View focused = headphonesRows.findFocus();
+        Object key = focused == null ? null : focused.getTag();
+        fillHeadphonesRows(key instanceof String ? (String) key : null);
+        Headphones.Device wanted = headphonesWanted == null ? null : state.find(headphonesWanted);
+        if (wanted != null && wanted.connected) {
+            // Picked and connected: show "Connected" a moment, then get out of the way.
+            headphonesWanted = null;
+            handler.postDelayed(() -> {
+                if (popup.isShowing()) popup.dismiss();
+            }, 800);
+        }
+    }
+
+    /**
+     * The pill: a green icon while a pair is connected, with its name only when more than one pair is paired (with one,
+     * the green icon says it all); "Connecting…" while a pair is on its way; otherwise just the icon (or "Headphones"
+     * without icon_only_buttons), red while the guard's mute is on.
+     */
+    private void renderHeadphonesPill() {
+        Headphones.State s = headphonesState;
+        Headphones.Device on = s.connected();
+        Headphones.Device coming = on == null ? s.connecting() : null;
+        String label = on != null ? (s.devices.size() > 1 ? on.name : null)
+                : coming != null ? getString(R.string.headphones_connecting) : null;
+        ColorStateList tint = on != null ? getColorStateList(R.color.pill_icon_online)
+                : s.mutedByGuard ? getColorStateList(R.color.pill_icon_offline) : headphonesPlainTint;
+        btnHeadphones.setCompoundDrawableTintList(tint);
+        String spoken = getString(R.string.headphones) + (on != null ? ": " + on.name
+                : s.mutedByGuard ? ": " + getString(R.string.headphones_muted) : "");
+        btnHeadphones.setContentDescription(spoken);
+        ViewGroup.LayoutParams lp = btnHeadphones.getLayoutParams();
+        if (label == null && iconOnlyButtons) {
+            if (btnHeadphones.getText().length() == 0 && lp.width > 0) return;
+            btnHeadphones.setText(null);
+            int pad = Math.round(10 * density);
+            btnHeadphones.setPaddingRelative(pad, 0, pad, 0);
+            btnHeadphones.setCompoundDrawablePadding(0);
+            lp.width = Math.round(42 * density);
+        } else {
+            String text = label != null ? label : getString(R.string.headphones);
+            if (TextUtils.equals(btnHeadphones.getText(), text) && lp.width == ViewGroup.LayoutParams.WRAP_CONTENT) return;
+            btnHeadphones.setText(text);
+            btnHeadphones.setPaddingRelative(Math.round(16 * density), 0, Math.round(20 * density), 0);
+            btnHeadphones.setCompoundDrawablePadding(Math.round(9 * density));
+            lp.width = ViewGroup.LayoutParams.WRAP_CONTENT;
+        }
+        btnHeadphones.setLayoutParams(lp);
+    }
+
+    /** The dropdown under the pill: the paired headphones (OK connects or disconnects), the guard's mute, pairing. */
+    private void showHeadphones() {
+        if (headphones == null) return;
+        View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
+        LinearLayout rows = panel.findViewById(R.id.rows);
+        int width = (int) (300 * density);
+        PopupWindow popup = glassPopup(panel, width);
+        popup.setOnDismissListener(() -> {
+            if (openPopup == popup) openPopup = null;
+            if (headphonesPopup == popup) {
+                headphonesPopup = null;
+                headphonesRows = null;
+                headphonesWanted = null;
+            }
+        });
+        headphonesPopup = popup;
+        headphonesRows = rows;
+        headphonesWanted = null;
+        fillHeadphonesRows(null);
+        boolean rtl = getResources().getBoolean(R.bool.rtl_menu_bar);
+        dropIn(popup, panel, btnHeadphones, rtl ? Gravity.START : Gravity.END);
+        headphones.read();
+    }
+
+    private void fillHeadphonesRows(String focusKey) {
+        LinearLayout rows = headphonesRows;
+        PopupWindow popup = headphonesPopup;
+        Headphones.State s = headphonesState;
+        rows.removeAllViews();
+        boolean airPodsFailed = false;
+        if (!s.bluetoothOn) {
+            headphonesRow(rows, R.drawable.ic_bluetooth, getString(R.string.headphones_bluetooth_off), null, false,
+                    "bluetooth", () -> {
+                        popup.dismiss();
+                        openPairing();
+                    });
+        } else {
+            for (Headphones.Device d : s.devices) {
+                String status = d.connected ? getString(R.string.headphones_connected)
+                        : d.connecting ? getString(R.string.headphones_connecting)
+                        : d.failed ? getString(R.string.headphones_failed) : null;
+                airPodsFailed |= d.failed && d.airPodsMax;
+                headphonesRow(rows, R.drawable.ic_headphones, d.name, status, d.connected, d.address, () -> {
+                    Headphones.Device now = headphonesState.find(d.address);
+                    if (now == null || now.connecting || headphones == null) return;
+                    if (now.connected) {
+                        headphonesWanted = null;
+                        headphones.disconnect(d.address);
+                    } else {
+                        headphonesWanted = d.address;
+                        headphones.connect(d.address);
+                    }
+                });
+            }
+        }
+        if (s.mutedByGuard) {
+            if (rows.getChildCount() > 0) addSeparator(rows);
+            headphonesRow(rows, R.drawable.ic_volume_off, getString(R.string.headphones_unmute), null, false, "unmute",
+                    () -> {
+                        if (headphones != null) headphones.unmute();
+                    });
+        }
+        if (s.bluetoothOn) {
+            if (rows.getChildCount() > 0) addSeparator(rows);
+            headphonesRow(rows, R.drawable.ic_bluetooth, getString(R.string.headphones_pair), null, false, "pair", () -> {
+                popup.dismiss();
+                openPairing();
+            });
+        }
+        if (s.bluetoothOn && s.devices.isEmpty()) headphonesHint(rows, R.string.headphones_none);
+        if (airPodsFailed) headphonesHint(rows, R.string.headphones_airpods_hint);
+        else if (s.devices.size() > 1 && s.connected() != null) headphonesHint(rows, R.string.headphones_one_at_a_time);
+
+        View focus = null;
+        for (int i = 0; i < rows.getChildCount(); i++) {
+            View child = rows.getChildAt(i);
+            if (!child.isFocusable()) continue;
+            if (focus == null || (focusKey != null && focusKey.equals(child.getTag()))) focus = child;
+            if (focusKey != null && focusKey.equals(child.getTag())) break;
+        }
+        if (focus != null) focus.requestFocus();
+    }
+
+    /** A row like the Inputs menu's; OK runs the action and leaves the dropdown open, so the row can show the result. */
+    private void headphonesRow(LinearLayout rows, int iconRes, String title, String status, boolean dot, String key,
+            Runnable action) {
+        View row = getLayoutInflater().inflate(R.layout.item_input, rows, false);
+        ((ImageView) row.findViewById(R.id.icon)).setImageResource(iconRes);
+        ((TextView) row.findViewById(R.id.title)).setText(title);
+        TextView state = row.findViewById(R.id.status);
+        if (status == null) state.setVisibility(View.GONE);
+        else state.setText(status);
+        row.findViewById(R.id.dot).setVisibility(dot ? View.VISIBLE : View.GONE);
+        row.setTag(key);
+        row.setOnClickListener(v -> action.run());
+        rows.addView(row);
+    }
+
+    private void headphonesHint(LinearLayout rows, int text) {
+        TextView hint = new TextView(this);
+        hint.setText(text);
+        hint.setTextSize(12);
+        hint.setTextColor(0x99FFFFFF);
+        Typeface font = UiFont.get(this, R.string.font_regular);
+        if (font != null) hint.setTypeface(font);
+        hint.setLineSpacing(0, 1.15f);
+        int h = Math.round(12 * density), v = Math.round(8 * density);
+        hint.setPadding(h, v, h, v);
+        rows.addView(hint, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+    }
+
+    /**
+     * Pairing new headphones: Google TV's "Pair accessory" screen, else the Bluetooth settings, else Settings. An app
+     * can't pair headphones itself.
+     */
+    private void openPairing() {
+        Intent[] tries = {
+                new Intent("com.google.android.intent.action.CONNECT_INPUT"),
+                new Intent(Settings.ACTION_BLUETOOTH_SETTINGS),
+                new Intent(Settings.ACTION_SETTINGS),
+        };
+        for (Intent i : tries) {
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try {
+                startActivity(i);
+                return;
+            } catch (ActivityNotFoundException | SecurityException e) {
+                // the next one
+            }
+        }
+        Toast.makeText(this, R.string.not_available, Toast.LENGTH_SHORT).show();
     }
 
     // ---- launcher settings and module cards -------------------------------------------------------

@@ -530,6 +530,10 @@
     <!-- Local change: the package of the add-on that publishes the weather line under the clock
          (addons/weather-line); empty = off. -->
     <string name="weather_line" translatable="false">local.weatherline</string>
+    <!-- Local change: the package of the add-on behind the headphones pill in the top bar (addons/headphone-switch):
+         paired headphones, connect and disconnect, and the guard that mutes the TV when they drop. Empty, or the
+         add-on not installed = no pill. -->
+    <string name="headphones_pill" translatable="false">local.headphones</string>
 
     <!-- Time-of-day backdrop behind everything: a dark gradient that follows the clock, with a warm
          horizon glow around sunrise and sunset. 0 keeps the plain background (the default); 1 to 100
